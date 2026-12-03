@@ -279,9 +279,37 @@
             font-family: 'Kanit', sans-serif !important; 
             line-height: 1.5 !important; 
         }
-        ::placeholder { 
+                ::placeholder { 
             font-family: 'Kanit', sans-serif !important; 
             line-height: 1.5 !important; 
+        }
+
+        /* ==========================================
+           🛒 QUICK POS (หน้าทดสอบ) — prefix .qp- เท่านั้น
+        ========================================== */
+        #qp-section { display: none; min-height: 100vh; background: #F0F6FC; padding: 12px 16px; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-top { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 12px; padding: 10px 18px; border-left: 3px solid #7F0101; margin-bottom: 10px; }
+        #qp-section .qp-top h1 { font-size: 1.05rem; font-weight: 500; color: #1A365D; }
+        #qp-section .qp-top p { font-size: 0.82rem; color: #718096; }
+        #qp-section .qp-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #E2E8F0; background: #fff; color: #1A365D; cursor: pointer; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-btn-primary { background: #1A365D; color: #fff; border: none; padding: 13px; border-radius: 10px; width: 100%; font-size: 1.02rem; cursor: pointer; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-btn-danger { background: #FDF2F2; color: #7F0101; border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-card { background: #fff; border-radius: 12px; padding: 10px 14px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); }
+        #qp-section .qp-input { width: 100%; padding: 8px 12px; border: 1px solid #E2E8F0; border-radius: 8px; background: #F7FAFC; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+        #qp-section .qp-work { display: flex; gap: 12px; }
+        #qp-section .qp-main { flex: 1; background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); }
+        #qp-section .qp-pay { width: 340px; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(26,54,93,0.06); display: flex; flex-direction: column; }
+        #qp-section .qp-total { background: linear-gradient(140deg, #3182CE 0%, #63B3ED 100%); color: #fff; padding: 14px 16px; border-radius: 12px 12px 0 0; }
+        #qp-section .qp-total .big { font-size: 2.3rem; font-weight: 600; color: #fff; }
+        #qp-section .qp-pay-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        #qp-section .qp-table { width: 100%; border-collapse: collapse; }
+        #qp-section .qp-table th, #qp-section .qp-table td { padding: 9px 12px; border-bottom: 1px solid #E2E8F0; text-align: left; }
+        #qp-section .qp-table th { background: #F7FAFC; color: #718096; font-weight: 500; }
+        @media (max-width: 900px) {
+            #qp-section .qp-people { grid-template-columns: 1fr; }
+            #qp-section .qp-work { flex-direction: column; }
+            #qp-section .qp-pay { width: 100%; }
         }
     </style>
 </head>
@@ -292,7 +320,10 @@
     <div id="pos-section">
         <header class="pos-navbar">
             <h1><img src="https://www.banhadsompan.ac.th/_files_school/86101511/data/86101511_0_20240629-000624.png" alt="โลโก้">ระบบสหกรณ์โรงเรียนบ้านหาดส้มแป้น</h1>
-            <button class="btn-admin-toggle" onclick="openAdminLogin()">⚙️ ตั้งค่า (Admin)</button>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                <button class="btn-admin-toggle" onclick="openQuickPos()">🛒 Quick POS (ทดสอบ)</button>
+                <button class="btn-admin-toggle" onclick="openAdminLogin()">⚙️ ตั้งค่า (Admin)</button>
+            </div>
         </header>
 
         <main class="pos-container">
@@ -352,6 +383,30 @@
         <footer class="credit-footer">
             จัดทำโดย <b>นางสาวลลิตา โชครักษ์</b> ครูโรงเรียนบ้านหาดส้มแป้น
         </footer>
+    </div>
+
+        <div id="qp-section">
+        <div class="qp-top">
+            <div>
+                <h1>🛒 โหมดเครื่องขายของตนเอง (Quick POS)</h1>
+                <p>สหกรณ์โรงเรียนบ้านหาดส้มแป้น · หน้าทดสอบ (ยังไม่เชื่อมฐานข้อมูล)</p>
+            </div>
+            <button class="qp-btn" onclick="closeQuickPos()">← กลับหน้า POS</button>
+        </div>
+        <div class="qp-people">
+            <div class="qp-card"><div style="font-size:0.8rem;color:#718096;margin-bottom:6px;">ผู้ขายสินค้า</div><input class="qp-input" placeholder="ชื่อผู้ขาย"></div>
+            <div class="qp-card"><div style="font-size:0.8rem;color:#718096;margin-bottom:6px;">สมาชิกออมทรัพย์</div><input class="qp-input" placeholder="รหัสสมาชิก"></div>
+            <div class="qp-card"><div style="font-size:0.8rem;color:#718096;margin-bottom:6px;">สะสมแต้ม RFID</div><input class="qp-input" placeholder="แตะบัตร"></div>
+        </div>
+        <div class="qp-work">
+            <div class="qp-main"><p style="color:#718096;text-align:center;padding:40px 0;">ตะกร้าสินค้า (ขั้นถัดไป)</p></div>
+            <aside class="qp-pay">
+                <div class="qp-total"><div style="font-size:0.8rem;">ยอดชำระสุทธิ</div><div class="big">0.00 ฿</div></div>
+                <div class="qp-pay-body">
+                    <button class="qp-btn-primary" onclick="alert('ยังไม่เปิดใช้งานในขั้นนี้')">✅ บันทึกการขาย (ทดสอบ)</button>
+                </div>
+            </aside>
+        </div>
     </div>
 
     <div id="pos-login-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(235, 240, 245, 0.85); backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; z-index: 1000;">
@@ -2878,6 +2933,15 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
                 .catch((err) => console.error('❌ เปิดระบบออฟไลน์ไม่สำเร็จ:', err));
             });
         }
+                // ===== Quick POS: สลับหน้าเท่านั้น (ยังไม่เชื่อมฐานข้อมูล) =====
+        window.openQuickPos = function() {
+            document.getElementById('pos-section').style.display = 'none';
+            document.getElementById('qp-section').style.display = 'block';
+        };
+        window.closeQuickPos = function() {
+            document.getElementById('qp-section').style.display = 'none';
+            document.getElementById('pos-section').style.display = 'flex';
+        };
     </script>
 </body>
 </html>
