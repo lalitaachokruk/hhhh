@@ -308,9 +308,35 @@
         #qp-section .qp-table th { background: #F7FAFC; color: #718096; font-weight: 500; }
         @media (max-width: 900px) {
             #qp-section .qp-people { grid-template-columns: 1fr; }
-            #qp-section .qp-work { flex-direction: column; }
+                        #qp-section .qp-work { flex-direction: column; }
             #qp-section .qp-pay { width: 100%; }
         }
+
+        /* ===== Quick POS ขั้นที่ 2: ตะกร้า + ชำระเงิน (ไม่เชื่อมฐาน) ===== */
+        #qp-section .qp-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+        #qp-section .qp-bar input { flex: 1; padding: 11px 14px; font-size: 1.02rem; border: 1px solid #E2E8F0; border-radius: 8px; background: #F7FAFC; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-empty { text-align: center; color: #718096; padding: 50px 10px; }
+        #qp-section .qp-total .sub { font-size: 0.85rem; opacity: .95; }
+        #qp-section .qp-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        #qp-section .qp-box { border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 10px; background: #F7FAFC; }
+        #qp-section .qp-box .lbl { font-size: 0.78rem; color: #718096; }
+        #qp-section .qp-box .val { font-size: 1.1rem; font-weight: 600; color: #1A365D; }
+        #qp-section .qp-box input { border: none; background: transparent; width: 100%; text-align: right; font-size: 1.1rem; font-weight: 600; color: #1A365D; outline: none; }
+        #qp-section .qp-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #F7FAFC; border-radius: 10px; padding: 4px; }
+        #qp-section .qp-seg button { padding: 8px 4px; border-radius: 7px; border: none; background: transparent; color: #718096; cursor: pointer; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-seg button.active { background: #fff; color: #3182CE; font-weight: 500; }
+        #qp-section .qp-seg button.active.credit { color: #7F0101; }
+        #qp-section .qp-cash { border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; }
+        #qp-section .qp-cash .lbl { font-size: 0.78rem; color: #718096; }
+        #qp-section .qp-cash input { border: none; background: transparent; width: 100%; font-size: 1.7rem; font-weight: 600; color: #1A365D; outline: none; }
+        #qp-section .qp-change { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: #EBF4FF; }
+        #qp-section .qp-change .val { font-size: 1.3rem; font-weight: 600; color: #3182CE; }
+        #qp-section .qp-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        #qp-section .qp-quick button { padding: 8px 4px; background: #F7FAFC; color: #1A365D; border: none; border-radius: 8px; cursor: pointer; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-quick button.clear { grid-column: span 2; color: #7F0101; background: #FDF2F2; }
+        #qp-section .qp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        #qp-section .qp-actions button { padding: 8px; border-radius: 8px; border: none; background: #F7FAFC; color: #1A365D; cursor: pointer; font-family: 'Kanit', sans-serif; }
+        #qp-section .qp-actions button.danger { color: #7F0101; background: #FDF2F2; }
     </style>
 </head>
 <body>
@@ -398,12 +424,57 @@
             <div class="qp-card"><div style="font-size:0.8rem;color:#718096;margin-bottom:6px;">สมาชิกออมทรัพย์</div><input class="qp-input" placeholder="รหัสสมาชิก"></div>
             <div class="qp-card"><div style="font-size:0.8rem;color:#718096;margin-bottom:6px;">สะสมแต้ม RFID</div><input class="qp-input" placeholder="แตะบัตร"></div>
         </div>
-        <div class="qp-work">
-            <div class="qp-main"><p style="color:#718096;text-align:center;padding:40px 0;">ตะกร้าสินค้า (ขั้นถัดไป)</p></div>
+                <div class="qp-work">
+            <div class="qp-main">
+                <div class="qp-bar">
+                    <input id="qpBarcode" placeholder="📷 สแกนบาร์โค้ด หรือพิมพ์ราคาแล้วกด Enter">
+                </div>
+                <table class="qp-table">
+                    <thead><tr><th>รายการสินค้า</th><th style="text-align:right">ราคา</th><th style="text-align:right">จำนวน</th><th style="text-align:right">รวม</th><th></th></tr></thead>
+                    <tbody id="qpCartBody"><tr><td colspan="5" class="qp-empty">ไม่มีสินค้าในตะกร้า<br>เริ่มต้นโดยการสแกนบาร์โค้ด</td></tr></tbody>
+                </table>
+                <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:0.9rem;color:#718096;">
+                    <span id="qpMsg"></span>
+                    <span>จำนวนสินค้า <b id="qpCount" style="color:#1A365D;font-weight:500;">0 รายการ / 0 ชิ้น</b></span>
+                </div>
+            </div>
             <aside class="qp-pay">
-                <div class="qp-total"><div style="font-size:0.8rem;">ยอดชำระสุทธิ</div><div class="big">0.00 ฿</div></div>
+                <div class="qp-total">
+                    <div class="lbl" style="display:flex;justify-content:space-between;font-size:0.8rem;"><span>ยอดชำระสุทธิ (TOTAL DUE)</span><span id="qpReady" style="background:rgba(255,255,255,0.22);padding:2px 9px;border-radius:999px;font-size:0.75rem;">READY</span></div>
+                    <div class="big" id="qpGrand">0.00 ฿</div>
+                    <div class="sub">ในบิลนี้ <span id="qpItems">0</span> ชิ้น</div>
+                </div>
                 <div class="qp-pay-body">
-                    <button class="qp-btn-primary" onclick="alert('ยังไม่เปิดใช้งานในขั้นนี้')">✅ บันทึกการขาย (ทดสอบ)</button>
+                    <div class="qp-sum">
+                        <div class="qp-box"><div class="lbl">🧮 รวมเป็นเงิน</div><div class="val" id="qpSub">0.00 ฿</div></div>
+                        <div class="qp-box"><div class="lbl">🏷️ ส่วนลด (บาท)</div><input id="qpDiscount" type="number" min="0" value="0"></div>
+                    </div>
+                    <div class="qp-seg">
+                        <button class="active" data-qpmode="cash">💵 เงินสด</button>
+                        <button class="credit" data-qpmode="credit">📖 ค้างจ่าย</button>
+                    </div>
+                    <div class="qp-cash">
+                        <div class="lbl">💰 เงินสดที่รับมา (บาท)</div>
+                        <input id="qpCash" type="number" min="0" value="0">
+                    </div>
+                    <div class="qp-change"><span style="font-size:0.85rem;color:#718096;">🔄 เงินทอน</span><span class="val" id="qpChange">0.00 ฿</span></div>
+                    <div class="qp-quick">
+                        <button data-qpquick="0">พอดี</button>
+                        <button data-qpquick="20">20</button>
+                        <button data-qpquick="50">50</button>
+                        <button data-qpquick="100">100</button>
+                        <button data-qpquick="500">500</button>
+                        <button data-qpquick="1000">1000</button>
+                        <button class="clear" id="qpClear">🗑️ ล้างเงินสด</button>
+                    </div>
+                    <div class="qp-actions">
+                        <button onclick="alert('พิมพ์ใบเสร็จ: ยังไม่เปิดใช้งานในขั้นนี้')">🖨️ พิมพ์ใบเสร็จ</button>
+                        <button class="danger" onclick="alert('ยกเลิกบิล: ยังไม่เปิดใช้งานในขั้นนี้')">↩️ ยกเลิกบิลล่าสุด</button>
+                    </div>
+                </div>
+                <div style="padding:12px;border-top:1px solid #E2E8F0;">
+                    <button class="qp-btn-primary" id="qpSave">✅ บันทึกการขาย (ทดสอบ)</button>
+                    <div id="qpSaveMsg" style="font-size:0.85rem;color:#718096;text-align:center;margin-top:6px;min-height:1.1em;"></div>
                 </div>
             </aside>
         </div>
@@ -2938,10 +3009,108 @@ let weeklyData = weekKeys.map(k => weekMap[k]);
             document.getElementById('pos-section').style.display = 'none';
             document.getElementById('qp-section').style.display = 'block';
         };
-        window.closeQuickPos = function() {
+                window.closeQuickPos = function() {
             document.getElementById('qp-section').style.display = 'none';
             document.getElementById('pos-section').style.display = 'flex';
         };
+
+        // ===== Quick POS ขั้นที่ 2: ตะกร้าและการคิดเงิน (ไม่เชื่อมฐาน) =====
+        (function initQuickPos() {
+            const SAMPLE = {
+                '8850001': { name: 'ดินสอ 2B', price: 10 },
+                '8850002': { name: 'ยางลบ', price: 5 },
+                '8850003': { name: 'สมุดปกอ่อน', price: 20 }
+            };
+            let qpCart = [];
+            let qpDiscount = 0;
+            let qpMode = 'cash';
+            const $q = (id) => document.getElementById(id);
+            const f2 = (n) => Number(n || 0).toFixed(2);
+            const qpSub = () => qpCart.reduce((s, it) => s + it.price * it.qty, 0);
+            const qpGrand = () => Math.max(0, qpSub() - qpDiscount);
+
+            function qpMsg(t) { $q('qpMsg').innerText = t; $q('qpSaveMsg').innerText = t; }
+
+            function qpRender() {
+                const body = $q('qpCartBody');
+                if (qpCart.length === 0) {
+                    body.innerHTML = '<tr><td colspan="5" class="qp-empty">ไม่มีสินค้าในตะกร้า<br>เริ่มต้นโดยการสแกนบาร์โค้ด</td></tr>';
+                } else {
+                    body.innerHTML = qpCart.map((it, i) => `
+                        <tr>
+                            <td>${it.name}</td>
+                            <td style="text-align:right">${f2(it.price)}</td>
+                            <td style="text-align:right">${it.qty}</td>
+                            <td style="text-align:right">${f2(it.price * it.qty)}</td>
+                            <td><button class="qp-btn-danger" onclick="qpRemove(${i})">ลบ</button></td>
+                        </tr>`).join('');
+                }
+                const count = qpCart.reduce((s, it) => s + it.qty, 0);
+                $q('qpSub').innerText = f2(qpSub()) + ' ฿';
+                $q('qpGrand').innerText = f2(qpGrand()) + ' ฿';
+                $q('qpItems').innerText = count;
+                $q('qpCount').innerText = qpCart.length + ' รายการ / ' + count + ' ชิ้น';
+                $q('qpReady').innerText = qpCart.length ? 'IN PROGRESS' : 'READY';
+                qpUpdateChange();
+            }
+
+            function qpUpdateChange() {
+                const received = parseFloat($q('qpCash').value) || 0;
+                const change = qpMode === 'cash' ? Math.max(0, received - qpGrand()) : 0;
+                $q('qpChange').innerText = f2(change) + ' ฿';
+            }
+
+            function qpAdd(code, price, name) {
+                const found = qpCart.find(it => it.code === code);
+                if (found) found.qty++; else qpCart.push({ code, name, price, qty: 1 });
+                qpRender();
+            }
+
+            window.qpRemove = function(i) { qpCart.splice(i, 1); qpRender(); };
+
+            $q('qpBarcode').addEventListener('keypress', (e) => {
+                if (e.key !== 'Enter') return;
+                const code = $q('qpBarcode').value.trim();
+                $q('qpBarcode').value = '';
+                if (!code) return;
+                const p = parseFloat(code);
+                if (!isNaN(p) && p > 0) { qpAdd('manual-' + code, p, 'รายการพิมพ์ราคา'); return; }
+                if (SAMPLE[code]) qpAdd(code, SAMPLE[code].price, SAMPLE[code].name);
+                else qpMsg('ไม่พบสินค้ารหัส ' + code + ' (ข้อมูลตัวอย่าง)');
+            });
+
+            $q('qpDiscount').addEventListener('input', () => {
+                qpDiscount = parseFloat($q('qpDiscount').value) || 0;
+                qpRender();
+            });
+            $q('qpCash').addEventListener('input', qpUpdateChange);
+
+            document.querySelectorAll('[data-qpmode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    qpMode = btn.dataset.qpmode;
+                    document.querySelectorAll('[data-qpmode]').forEach(b => {
+                        b.classList.toggle('active', b === btn);
+                    });
+                    qpUpdateChange();
+                });
+            });
+
+            document.querySelectorAll('[data-qpquick]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const v = parseFloat(btn.dataset.qpquick);
+                    $q('qpCash').value = v === 0 ? qpGrand() : v;
+                    qpUpdateChange();
+                });
+            });
+            $q('qpClear').addEventListener('click', () => { $q('qpCash').value = 0; qpUpdateChange(); });
+
+            $q('qpSave').addEventListener('click', () => {
+                if (qpCart.length === 0) { qpMsg('ยังไม่มีสินค้าในตะกร้า'); return; }
+                qpMsg('หน้าทดสอบ: ยังไม่บันทึกข้อมูล (ยังไม่เชื่อมฐานข้อมูล)');
+            });
+
+            qpRender();
+        })();
     </script>
 </body>
 </html>
